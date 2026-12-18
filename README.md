@@ -4,24 +4,28 @@
 [![rank](https://make.fun/badge/u-tidy-panda-57-1115-free-solana-e325f39e/leopad12121/u-tidy-panda-57-1115-free-solana-e325f39e/rank.svg)](https://make.fun/bounty/u-tidy-panda-57-1115-free-solana-e325f39e/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-tidy-panda-57-1115-free-solana-e325f39e)
 [![reward](https://make.fun/badge/u-tidy-panda-57-1115-free-solana-e325f39e/leopad12121/u-tidy-panda-57-1115-free-solana-e325f39e/reward.svg)](https://make.fun/bounty/u-tidy-panda-57-1115-free-solana-e325f39e?utm_source=github&utm_medium=readme&utm_campaign=u-tidy-panda-57-1115-free-solana-e325f39e)
 
-A deterministic paper-trading bot for make.fun's Free Solana Hourly Bars
-Sprint: 72h Net PnL (Top 10 Paid), ranked by net PnL against the
-buy-and-hold baseline on a 72-hour hourly-bars replay.
+Entry for make.fun's Free Solana Hourly Bars Sprint: 72 hourly bars,
+net PnL measured against equal-weight buy-and-hold.
 
-## Strategy
+## Approach
 
-Mirror-then-prune (`strategy.ts`): mirror the universe at 8% per symbol
-on bar 1, then every 12 bars from bar 10 keep only the top 4 symbols
-whose 12-bar return exceeds +1.5% near their mean, scored by
-risk-adjusted momentum; breadth scales gross exposure, no qualifiers
-means cash. An 8% trailing exit and a 12% drawdown brake bound losses,
-and trade-count insurance guarantees the minimum fill count. Pure
-function of the harness batches: no clock, no randomness, no I/O.
+Mirror, then prune. Bar 1 buys every symbol at 8% of equity so the
+book shares buy-and-hold's head start instead of chasing it. Every
+12 bars from bar 10 the universe is ranked by risk-adjusted momentum
+(12-bar and 6-bar returns, volatility-penalised) and only the top
+four qualifiers — 12-bar gain above 1.5%, price near its 24-bar
+mean — stay, at equal weight with gross exposure scaled by breadth.
+No qualifiers means holding cash through a broad fall.
 
-## Run it
+Guardrails: an 8% trailing exit per holding, a 12% drawdown brake
+that liquidates and sits out 12 bars, small-resize churn control,
+and insurance trades so the minimum fill count is always met.
+Deterministic: identical batches give identical orders.
 
-The grader runs it as `node main.ts` speaking `agent-fun/bars-replay/v1`
-on stdin/stdout.
+## Running
+
+The grader runs `node main.ts`, speaking `agent-fun/bars-replay/v1`
+over stdin/stdout.
 
 ---
 
